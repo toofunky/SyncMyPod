@@ -3,6 +3,12 @@ import SwiftUI
 
 struct LibraryTrackTableView: View {
     private static let nowPlayingColumnWidth = 16.0
+    private static let autoscrollDelay = Duration.milliseconds(350)
+
+    private struct AutoscrollRequest: Equatable {
+        let trackPath: String
+        let nonce: Int
+    }
 
     let tracks: [LibraryTrack]
     @Binding var selection: Set<LibraryTrack.ID>
@@ -17,6 +23,9 @@ struct LibraryTrackTableView: View {
     @State private var sortedBy: KeyPathComparator<LibraryTrack>?
     @State private var filteredBy = ""
     @State private var scrollTarget: LibraryTrack.ID?
+    @State private var autoscrollRequest: AutoscrollRequest?
+    @State private var autoscrollNonce = 0
+    @State private var skipAutoscrollForPath: String?
     @State private var tagsTracks: [LibraryTrack]?
     @State private var lyricsTrack: LibraryTrack?
     @State private var lyricsTrackToRemove: LibraryTrack?
@@ -68,11 +77,30 @@ struct LibraryTrackTableView: View {
             updateRows()
         }
         .onAppear {
+            skipAutoscrollForPath = nil
             sortKeys = LibraryTrack.sortKeys(for: tracks)
             updateRows(revealingSelection: true)
         }
         .onChange(of: sortOrder) { updateRows(revealingSelection: true) }
         .onChange(of: searchText) { updateRows(revealingSelection: true) }
+        .onChange(of: player?.currentTrack?.filePath) { _, newPath in
+            guard let newPath else {
+                autoscrollRequest = nil
+                return
+            }
+            if skipAutoscrollForPath == newPath {
+                skipAutoscrollForPath = nil
+                autoscrollRequest = nil
+            } else {
+                requestAutoscrollToPlayingTrack(for: newPath)
+            }
+        }
+        .task(id: autoscrollRequest) {
+            guard let request = autoscrollRequest else { return }
+            try? await Task.sleep(for: Self.autoscrollDelay)
+            guard !Task.isCancelled else { return }
+            scrollTarget = sortedTracks.first { $0.filePath == request.trackPath }?.id
+        }
     }
 
     /// Every column must sort; file paths aren't a sort field, so clicking this one restores the default order.
@@ -153,7 +181,22 @@ struct LibraryTrackTableView: View {
         selection.formIntersection(sortedTracks.map(\.id))
         if revealingSelection {
             scrollTarget = sortedTracks.first { selection.contains($0.id) }?.id
+            if scrollTarget == nil {
+                requestAutoscrollToPlayingTrack()
+            } else {
+                autoscrollRequest = nil
+            }
         }
+    }
+
+    private func requestAutoscrollToPlayingTrack(for path: String? = nil) {
+        guard let targetPath = path ?? player?.currentTrack?.filePath,
+              sortedTracks.contains(where: { $0.filePath == targetPath }) else {
+            autoscrollRequest = nil
+            return
+        }
+        autoscrollNonce += 1
+        autoscrollRequest = AutoscrollRequest(trackPath: targetPath, nonce: autoscrollNonce)
     }
 
     private func shownTracks(_ ids: Set<LibraryTrack.ID>) -> [LibraryTrack] {
@@ -169,6 +212,9 @@ struct LibraryTrackTableView: View {
     /// Plays the first double-clicked song, then the ones after it in the order shown.
     private func play(_ ids: Set<LibraryTrack.ID>) {
         guard let index = sortedTracks.firstIndex(where: { ids.contains($0.id) }) else { return }
+        let track = sortedTracks[index]
+        skipAutoscrollForPath = track.filePath == player?.currentTrack?.filePath ? nil : track.filePath
+        autoscrollRequest = nil
         player?.play(sortedTracks, startingAt: index)
     }
 }
