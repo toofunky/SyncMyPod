@@ -29,7 +29,11 @@ struct MusicPlayerOverlay: View {
         }
         .padding([.leading, .vertical], Self.inset)
         .padding(.trailing, Self.trailingInset)
-        .glassEffect(.regular, in: .rect(cornerRadius: Self.cornerRadius))
+        .background {
+            RoundedRectangle(cornerRadius: Self.cornerRadius)
+                .fill(Color(nsColor: .windowBackgroundColor))
+                .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
+        }
     }
 
     @ViewBuilder

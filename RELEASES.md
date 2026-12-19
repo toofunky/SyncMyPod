@@ -3,6 +3,7 @@ SyncMyPod-1.13.9
 
 SyncMyPod-1.13.6
 - Autoscroll to playing song in songs view after a short delay.
+- Remove glass effect from player overlay.
 
 SyncMyPod-1.13.4
 - Add last synced date/time per device.
