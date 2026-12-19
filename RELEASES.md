@@ -1,4 +1,7 @@
-SyncMyPod-1.13.5
+SyncMyPod-1.13.9
+- Removed liquid glass effect from player overlay.
+
+SyncMyPod-1.13.6
 - Autoscroll to playing song in songs view after a short delay.
 
 SyncMyPod-1.13.4
