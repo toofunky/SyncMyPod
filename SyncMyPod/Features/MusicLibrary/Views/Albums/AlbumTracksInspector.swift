@@ -31,15 +31,19 @@ struct AlbumTracksInspector: View {
         if let albumID, !albumTracks.isEmpty {
             // Measure the square artwork and tracks together to avoid AppKit list row remeasurement loops.
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
                     AlbumTracksHeader(album: LibraryAlbum(key: albumID, tracks: albumTracks),
                                       duration: albumTracks.reduce(0) { $0 + $1.duration })
+                        .padding(.bottom, 6)
                     ForEach(discNumbers, id: \.self) { disc in
                         discSection(disc)
                     }
                 }
                 .padding()
+                .padding(.bottom, player == nil ? 0 : MusicPlayerOverlay.clearance)
             }
+            // Keep player clearance in the scrolling content so the entire viewport accepts clicks.
+            .contentMargins(.bottom, 0, for: .scrollContent)
             .id(albumID)
         } else {
             ContentUnavailableView("No Album Selected", systemImage: "square.stack",
@@ -51,8 +55,10 @@ struct AlbumTracksInspector: View {
     private func discSection(_ disc: Int) -> some View {
         let rows = ForEach(albumTracks.filter { $0.discNumber == disc }) { track in
             AlbumTrackRow(track: track, albumArtist: albumTracks[0].syncArtist)
+                // Keep the space between titles inside each row's double-click target.
+                .padding(.vertical, 6)
                 .contentShape(.rect)
-                .onTapGesture(count: 2) { play(track) }
+                .simultaneousGesture(TapGesture(count: 2).onEnded { play(track) })
                 .contextMenu {
                     LibraryTrackContextMenu(tracks: [track], playlists: playlists, actions: songActions)
                 }
