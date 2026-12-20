@@ -33,6 +33,10 @@ final class MusicPlayerModel {
         }
     }
 
+    var visibleSongs: [LibraryTrack] = []
+    var hasSongSelection = false
+    var canPlay: Bool { hasCurrentItem || !visibleSongs.isEmpty }
+
     var currentTrack: LibraryTrack? { queue.current }
     var hasCurrentItem: Bool { currentTrack != nil || currentSpoken != nil }
     var currentDuration: TimeInterval { currentSpoken?.currentFile.duration ?? currentTrack?.duration ?? 0 }
@@ -76,7 +80,13 @@ final class MusicPlayerModel {
     }
 
     func togglePlayPause() {
-        isPlaying ? pause() : resume()
+        if hasCurrentItem {
+            isPlaying ? pause() : resume()
+        } else {
+            let randomStart = isShuffled && !hasSongSelection
+            let index = randomStart ? (visibleSongs.indices.randomElement() ?? 0) : 0
+            play(visibleSongs, startingAt: index)
+        }
     }
 
     func skipForward() {
@@ -139,6 +149,12 @@ final class MusicPlayerModel {
     }
 
     private func updateElapsed() {
+        if engine.itemFailed, isShuffled, currentTrack != nil {
+            // Never wrap on failure, even with repeat on, in case every file is unavailable.
+            guard queue.advance(wrapping: false) else { return pause() }
+            loadCurrentTrack()
+            return
+        }
         elapsed = engine.currentTime
         if currentSpoken != nil, abs(elapsed - savedPosition) >= Self.positionSaveInterval {
             saveSpokenPosition()

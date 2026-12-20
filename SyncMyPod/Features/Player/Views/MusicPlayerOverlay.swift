@@ -78,7 +78,7 @@ struct MusicPlayerOverlay: View {
                    action: player.togglePlayPause)
                 .font(.title)
                 .contentTransition(.symbolEffect(.replace))
-                .disabled(!player.hasCurrentItem)
+                .disabled(!player.canPlay)
             Button(isSpoken ? "Forward 30 Seconds" : "Next",
                    systemImage: isSpoken ? "goforward.30" : "forward.fill", action: player.skipForward)
                 .disabled(!player.canSkipForward)

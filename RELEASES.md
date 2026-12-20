@@ -1,5 +1,6 @@
 SyncMyPod-1.13.10
 - Fix occasional crash when selecting an album.
+- Fix minor playback bugs.
 
 SyncMyPod-1.13.9
 - Removed liquid glass effect from player overlay.

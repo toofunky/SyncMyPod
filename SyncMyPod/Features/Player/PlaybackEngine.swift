@@ -9,6 +9,8 @@ final class PlaybackEngine {
     private var endObserver: Task<Void, Never>?
     private var ticks: Task<Void, Never>?
 
+    var itemFailed: Bool { player.currentItem?.status == .failed }
+
     /// Seconds into the loaded file.
     var currentTime: TimeInterval {
         let seconds = player.currentTime().seconds
