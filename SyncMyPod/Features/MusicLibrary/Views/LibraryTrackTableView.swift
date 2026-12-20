@@ -42,6 +42,13 @@ struct LibraryTrackTableView: View {
                     self.scrollTarget = nil
                 }
         }
+        .onChange(of: selection.isEmpty, initial: true) {
+            player?.hasSongSelection = !selection.isEmpty
+        }
+        .onDisappear {
+            player?.visibleSongs = []
+            player?.hasSongSelection = false
+        }
         .toolbar {
             ToolbarItem {
                 Button("Edit Tags…", systemImage: "tag") { tagsTracks = shownTracks(selection) }
@@ -178,6 +185,7 @@ struct LibraryTrackTableView: View {
         } else {
             sortedTracks = keys.map { tracks[$0.index] }
         }
+        player?.visibleSongs = sortedTracks
         selection.formIntersection(sortedTracks.map(\.id))
         if revealingSelection {
             scrollTarget = sortedTracks.first { selection.contains($0.id) }?.id
