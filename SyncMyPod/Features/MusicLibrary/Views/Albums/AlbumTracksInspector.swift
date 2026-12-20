@@ -29,13 +29,18 @@ struct AlbumTracksInspector: View {
     @ViewBuilder
     private var content: some View {
         if let albumID, !albumTracks.isEmpty {
-            List {
-                AlbumTracksHeader(album: LibraryAlbum(key: albumID, tracks: albumTracks),
-                                  duration: albumTracks.reduce(0) { $0 + $1.duration })
-                ForEach(discNumbers, id: \.self) { disc in
-                    discSection(disc)
+            // Measure the square artwork and tracks together to avoid AppKit list row remeasurement loops.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    AlbumTracksHeader(album: LibraryAlbum(key: albumID, tracks: albumTracks),
+                                      duration: albumTracks.reduce(0) { $0 + $1.duration })
+                    ForEach(discNumbers, id: \.self) { disc in
+                        discSection(disc)
+                    }
                 }
+                .padding()
             }
+            .id(albumID)
         } else {
             ContentUnavailableView("No Album Selected", systemImage: "square.stack",
                                    description: Text("Click an album to see its songs."))
