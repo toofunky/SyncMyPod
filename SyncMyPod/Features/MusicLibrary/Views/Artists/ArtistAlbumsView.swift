@@ -61,7 +61,10 @@ struct ArtistAlbumsView: View {
                 }
             }
             .padding(.horizontal)
+            .padding(.bottom, player == nil ? 0 : MusicPlayerOverlay.clearance)
         }
+        // Keep the player clearance inside the content so the bottom rows receive clicks.
+        .contentMargins(.bottom, 0, for: .scrollContent)
     }
 
     /// Plays on through the rest of the album and then the albums below it.
