@@ -4,9 +4,9 @@ import SwiftUI
 /// An episode's download button, progress with a cancel button, or play button once downloaded.
 struct PodcastEpisodeStatusView: View {
     let episode: PodcastEpisode
+    let downloads: PodcastDownloads
     let download: ([PodcastEpisode]) -> Void
 
-    @Environment(PodcastDownloads.self) private var downloads
     @Environment(MusicPlayerModel.self) private var player: MusicPlayerModel?
 
     private static let progressWidth: CGFloat = 60
@@ -71,11 +71,10 @@ struct PodcastEpisodeStatusView: View {
 #Preview {
     VStack(alignment: .leading) {
         ForEach(PodcastEpisode.previewEpisodes) { episode in
-            PodcastEpisodeStatusView(episode: episode) { _ in }
+            PodcastEpisodeStatusView(episode: episode, downloads: PodcastDownloads()) { _ in }
         }
     }
     .padding()
-    .environment(PodcastDownloads())
     .environment(MusicPlayerModel())
     .modelContainer(.emptyPreview)
 }
