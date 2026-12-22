@@ -42,7 +42,7 @@ struct AlbumTracksInspector: View {
                 .padding()
                 .padding(.bottom, player == nil ? 0 : MusicPlayerOverlay.clearance)
             }
-            // Keep player clearance in the scrolling content so the entire viewport accepts clicks.
+            // Keep the player clearance inside the content so the bottom rows receive clicks.
             .contentMargins(.bottom, 0, for: .scrollContent)
             .id(albumID)
         } else {

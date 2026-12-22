@@ -4,6 +4,7 @@ import SwiftUI
 /// A podcast's episodes, newest first. Double-clicking a downloaded episode plays it from where it was left.
 struct PodcastEpisodeTable: View {
     let episodes: [PodcastEpisode]
+    let downloads: PodcastDownloads
     let download: ([PodcastEpisode]) -> Void
 
     @Environment(MusicPlayerModel.self) private var player: MusicPlayerModel?
@@ -29,12 +30,12 @@ struct PodcastEpisodeTable: View {
             }
             .width(min: 60, ideal: 70)
             TableColumn("Status") { episode in
-                PodcastEpisodeStatusView(episode: episode, download: download)
+                PodcastEpisodeStatusView(episode: episode, downloads: downloads, download: download)
             }
             .width(min: 90, ideal: 100)
         }
         .contextMenu(forSelectionType: PodcastEpisode.ID.self) { ids in
-            PodcastEpisodeMenu(episodes: episodes.filter { ids.contains($0.id) }, download: download)
+            PodcastEpisodeMenu(episodes: episodes.filter { ids.contains($0.id) }, downloads: downloads, download: download)
         } primaryAction: { ids in
             if let episode = episodes.first(where: { ids.contains($0.id) && $0.isDownloaded }) {
                 player?.play(episode)
@@ -56,8 +57,7 @@ struct PodcastEpisodeTable: View {
 
 #if DEBUG
 #Preview {
-    PodcastEpisodeTable(episodes: Podcast.preview.sortedEpisodes) { _ in }
-        .environment(PodcastDownloads())
+    PodcastEpisodeTable(episodes: Podcast.preview.sortedEpisodes, downloads: PodcastDownloads()) { _ in }
         .environment(MusicPlayerModel())
         .modelContainer(.preview)
         .frame(width: 720, height: 240)
