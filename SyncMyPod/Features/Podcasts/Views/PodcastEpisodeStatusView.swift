@@ -72,7 +72,7 @@ struct PodcastEpisodeStatusView: View {
     let downloads = PodcastDownloads()
     VStack(alignment: .leading) {
         ForEach(PodcastEpisode.previewEpisodes) { episode in
-            PodcastEpisodeStatusView(episode: episode, downloads: downloads) { _ in }
+            PodcastEpisodeStatusView(episode: episode, downloads: PodcastDownloads()) { _ in }
         }
     }
     .padding()
