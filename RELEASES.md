@@ -1,3 +1,8 @@
+SyncMyPod-1.14
+- Fix click not registering near the player overlay on various views.
+- Fix occasional crash when reloading a podcast's episodes.
+- Add a toggle to the podcasts view to only show downloaded episodes.
+
 SyncMyPod-1.13.10
 - Fix occasional crash when selecting an album.
 - Fix minor playback bugs.
