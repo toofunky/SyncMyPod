@@ -8,6 +8,7 @@ struct AlbumGridView: View {
     var searchText = ""
     @Binding var selection: LibraryAlbum.ID?
 
+    @Environment(MusicPlayerModel.self) private var player: MusicPlayerModel?
     @AppStorage("albumGridColumns") private var columnCount = 4.0
     @AppStorage("albumSortOrder") private var sortOrder = AlbumSortOrder.albumArtist
     @State private var albums: [LibraryAlbum] = []
@@ -58,7 +59,10 @@ struct AlbumGridView: View {
                 }
             }
             .padding()
+            .padding(.bottom, player == nil ? 0 : MusicPlayerOverlay.clearance)
         }
+        // Keep the player clearance inside the content so the bottom rows receive clicks.
+        .contentMargins(.bottom, 0, for: .scrollContent)
     }
 
     private var gridColumns: [GridItem] {
