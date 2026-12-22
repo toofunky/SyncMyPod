@@ -5,7 +5,7 @@ import SwiftUI
 struct PodcastDetailView: View {
     let podcast: Podcast
 
-    @Environment(PodcastDownloads.self) private var downloads
+    let downloads: PodcastDownloads
     @Environment(MediaFolders.self) private var mediaFolders
     @Query private var libraryFolders: [LibraryFolder]
     @Environment(\.modelContext) private var context
@@ -64,9 +64,8 @@ struct PodcastDetailView: View {
 
 #if DEBUG
 #Preview {
-    PodcastDetailView(podcast: .preview)
+    PodcastDetailView(podcast: .preview, downloads: PodcastDownloads())
         .environment(PodcastsModel())
-        .environment(PodcastDownloads())
         .environment(MediaFolders.preview)
         .modelContainer(.preview)
         .frame(width: 720, height: 400)

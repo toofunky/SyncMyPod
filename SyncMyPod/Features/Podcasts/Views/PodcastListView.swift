@@ -7,7 +7,7 @@ struct PodcastListView: View {
     @Binding var selection: UUID?
 
     @Environment(PodcastsModel.self) private var model
-    @Environment(PodcastDownloads.self) private var downloads
+    let downloads: PodcastDownloads
     @Environment(MusicPlayerModel.self) private var player: MusicPlayerModel?
     @Environment(\.modelContext) private var context
     @State private var podcastToRemove: Podcast?
@@ -71,9 +71,8 @@ struct PodcastListView: View {
 #if DEBUG
 #Preview {
     @Previewable @State var selection: UUID?
-    PodcastListView(podcasts: [.preview], selection: $selection)
+    PodcastListView(podcasts: [.preview], selection: $selection, downloads: PodcastDownloads())
         .environment(PodcastsModel())
-        .environment(PodcastDownloads())
         .modelContainer(.preview)
         .frame(width: 260, height: 300)
 }

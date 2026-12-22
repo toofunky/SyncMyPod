@@ -69,6 +69,7 @@ struct PodcastEpisodeStatusView: View {
 
 #if DEBUG
 #Preview {
+    let downloads = PodcastDownloads()
     VStack(alignment: .leading) {
         ForEach(PodcastEpisode.previewEpisodes) { episode in
             PodcastEpisodeStatusView(episode: episode, downloads: PodcastDownloads()) { _ in }
