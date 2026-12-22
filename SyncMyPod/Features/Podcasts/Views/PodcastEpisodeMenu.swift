@@ -5,9 +5,9 @@ import SwiftUI
 /// The episode table's context menu, acting on every selected episode it applies to.
 struct PodcastEpisodeMenu: View {
     let episodes: [PodcastEpisode]
+    let downloads: PodcastDownloads
     let download: ([PodcastEpisode]) -> Void
 
-    @Environment(PodcastDownloads.self) private var downloads
     @Environment(MusicPlayerModel.self) private var player: MusicPlayerModel?
     @Environment(\.modelContext) private var context
 
@@ -51,10 +51,9 @@ struct PodcastEpisodeMenu: View {
 #if DEBUG
 #Preview {
     Menu("Episodes") {
-        PodcastEpisodeMenu(episodes: PodcastEpisode.previewEpisodes) { _ in }
+        PodcastEpisodeMenu(episodes: PodcastEpisode.previewEpisodes, downloads: PodcastDownloads()) { _ in }
     }
     .padding()
-    .environment(PodcastDownloads())
     .environment(MusicPlayerModel())
     .modelContainer(.emptyPreview)
 }

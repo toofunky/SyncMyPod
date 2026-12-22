@@ -8,6 +8,7 @@ struct PodcastsView: View {
 
     @Binding var selection: UUID?
 
+    @Environment(PodcastDownloads.self) private var downloads
     @Environment(PodcastsModel.self) private var model
     @Environment(\.modelContext) private var context
     @Query(sort: Podcast.titleOrder) private var podcasts: [Podcast]
@@ -63,7 +64,7 @@ struct PodcastsView: View {
         } else {
             // Not an HSplitView, which adds the floating sidebar's width to its panes' minimum widths.
             HStack(spacing: 0) {
-                PodcastListView(podcasts: podcasts, selection: $selection)
+                PodcastListView(podcasts: podcasts, selection: $selection, downloads: downloads)
                     .frame(width: listWidth)
                 ResizableDivider(width: $listWidth, range: Self.listWidthRange)
                 detail
@@ -75,7 +76,7 @@ struct PodcastsView: View {
     @ViewBuilder
     private var detail: some View {
         if let podcast = podcasts.first(where: { $0.podcastID == selection }) {
-            PodcastDetailView(podcast: podcast)
+            PodcastDetailView(podcast: podcast, downloads: downloads)
                 .id(podcast.podcastID)
         } else {
             ContentUnavailableView("No Podcast Selected", systemImage: "antenna.radiowaves.left.and.right",
