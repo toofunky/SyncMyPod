@@ -12,18 +12,36 @@ struct PodcastDetailView: View {
     @State private var episodesAwaitingFolder: [PodcastEpisode] = []
     @State private var isChoosingFolder = false
 
+    @State private var showDownloadsOnly = false
+
+    private var visibleEpisodes: [PodcastEpisode] {
+        let episodes = podcast.sortedEpisodes
+        return showDownloadsOnly ? episodes.filter(\.isDownloaded) : episodes
+    }
+
     private var folder: ManagedFolder { mediaFolders.podcasts }
 
     var body: some View {
         VStack(spacing: 0) {
             PodcastHeaderView(podcast: podcast)
+            Toggle("Only Show Downloaded Episodes", isOn: $showDownloadsOnly)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal)
+                .padding(.bottom, 8)
             Divider()
             if podcast.episodes.isEmpty {
                 ContentUnavailableView("No Episodes", systemImage: "waveform",
                                        description: Text("This podcast's feed doesn't list any episodes."))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                PodcastEpisodeTable(episodes: podcast.sortedEpisodes, download: download)
+                let episodes = visibleEpisodes
+                if episodes.isEmpty {
+                    ContentUnavailableView("No Downloaded Episodes", systemImage: "arrow.down.circle",
+                                           description: Text("Turn off “Only Show Downloaded Episodes” to see all episodes."))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    PodcastEpisodeTable(episodes: episodes, downloads: downloads, download: download)
+                }
             }
         }
         .mediaFolderChooser(.podcasts, isPresented: $isChoosingFolder, musicFolderPath: libraryFolders.first?.path) { _ in
