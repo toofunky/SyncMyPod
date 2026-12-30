@@ -1,3 +1,8 @@
+SyncMyPod-1.15
+- Rename Favorites to Favorite Songs.
+- Add Favorite Albums playlist.
+- Add favorite toggle to albums.
+
 SyncMyPod-1.14
 - Fix click not registering near the player overlay on various views.
 - Fix occasional crash when reloading a podcast's episodes.
