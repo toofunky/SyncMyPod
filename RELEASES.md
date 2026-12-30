@@ -1,3 +1,6 @@
+SyncMyPod-1.16
+- Add video syncing.
+
 SyncMyPod-1.15
 - Rename Favorites to Favorite Songs.
 - Add Favorite Albums playlist.
