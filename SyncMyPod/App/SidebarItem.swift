@@ -6,18 +6,19 @@ enum SidebarItem: Hashable, Identifiable {
     case podcasts
     case audiobooks
     case musicVideos
+    case movies
     case device(id: String)
     /// Shown in place of the device rows while nothing is connected.
     case noDevice
 
-    static let libraryItems = LibrarySection.allCases.map(SidebarItem.library) + [.playlists, .podcasts, .audiobooks, .musicVideos]
+    static let libraryItems = LibrarySection.allCases.map(SidebarItem.library) + [.playlists, .podcasts, .audiobooks, .musicVideos, .movies]
 
     var id: Self { self }
 
     var isDevice: Bool {
         switch self {
         case .device, .noDevice: true
-        case .library, .playlists, .podcasts, .audiobooks, .musicVideos: false
+        case .library, .playlists, .podcasts, .audiobooks, .musicVideos, .movies: false
         }
     }
 
@@ -27,6 +28,7 @@ enum SidebarItem: Hashable, Identifiable {
         case .playlists: "Playlists"
         case .podcasts: "Podcasts"
         case .audiobooks: "Audiobooks"
+        case .movies: String(localized: "Movies")
         case .musicVideos: String(localized: "Music Videos")
         case .device: "Device"
         case .noDevice: "No Device"
@@ -39,6 +41,7 @@ enum SidebarItem: Hashable, Identifiable {
         case .playlists: "music.note.list"
         case .podcasts: "antenna.radiowaves.left.and.right"
         case .audiobooks: "book.closed"
+        case .movies: "film"
         case .musicVideos: "music.note.tv"
         case .device, .noDevice: "ipod"
         }

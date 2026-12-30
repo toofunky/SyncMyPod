@@ -6,6 +6,7 @@ import SwiftData
 @Observable
 @MainActor
 final class IPodSyncTabModel {
+    private(set) var movies: VideoLibrary?
     private(set) var videos: VideoLibrary?
     private(set) var settings: DeviceSyncSettings?
     private(set) var onDevice: ITunesDatabase?
@@ -20,14 +21,17 @@ final class IPodSyncTabModel {
                             preservingAlbumArtist: settings.preservesAlbumArtist,
                             embeddingLyricsSidecars: settings.syncsLyricsSidecars && device.showsLyrics)
         snapshot.videos = videos
+        snapshot.movies = movies
         return snapshot
     }
 
     /// Reads the iPod and matches what's on it to the library.
     func reload(_ sources: SyncLibrarySources, from device: IPodDevice, loader: ITunesDBLoader,
-                context: ModelContext, videoFolder: URL? = nil) async {
+                context: ModelContext, videoFolder: URL? = nil, movieFolder: URL? = nil) async {
         onDevice = nil
         loadError = nil
+        movies = device.supportsMusicVideos
+            ? await VideoLibrary.scan(movieFolder, kind: .movie, fifthGeneration: device.databaseSigning == .unsigned) : nil
         videos = device.supportsMusicVideos
             ? await VideoLibrary.scan(videoFolder, fifthGeneration: device.databaseSigning == .unsigned) : nil
         guard !Task.isCancelled else { return }
@@ -41,7 +45,7 @@ final class IPodSyncTabModel {
             let database = try await loader.load(device.volumeURL)
             let loaded = await IPodControlFiles(volumeURL: device.volumeURL)
                 .manifest(adopting: requests, onDevice: database.tracks, libraryFolder: sources.musicFolderPath,
-                          videos: videos)
+                          videos: videos, movies: movies)
             guard !Task.isCancelled else { return }
             manifest = withRemovedDownloads(loaded, sources: sources)
             importPositions(from: database, on: device, manifest: loaded.manifest, sources: sources, context: context)

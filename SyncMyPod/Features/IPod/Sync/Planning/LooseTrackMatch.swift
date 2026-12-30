@@ -6,7 +6,7 @@ nonisolated enum LooseTrackMatch {
     private static let durationTolerance: TimeInterval = 0.005
 
     static func matches(_ request: SyncRequest, _ track: ITunesTrack) -> Bool {
-        guard request.kind != .musicVideo, track.mediaType != TrackRecordBuilder.musicVideoMediaType,
+        guard request.kind.videoKind == nil, track.videoKind == nil,
               request.tags.duration > 0,
               abs(request.tags.duration - track.duration) <= durationTolerance else { return false }
         let file = request.matchKey

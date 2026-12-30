@@ -1,6 +1,32 @@
 import AVFoundation
 
-nonisolated struct MusicVideo: Identifiable, Equatable, Sendable {
+nonisolated enum VideoKind: UInt32, Sendable {
+    case movie = 0x02
+    case musicVideo = 0x20
+
+    var syncKind: SyncMediaKind {
+        switch self {
+        case .movie: .movie
+        case .musicVideo: .musicVideo
+        }
+    }
+}
+
+nonisolated extension ITunesTrack {
+    var videoKind: VideoKind? { mediaType.flatMap(VideoKind.init(rawValue:)) }
+}
+
+nonisolated extension SyncMediaKind {
+    var videoKind: VideoKind? {
+        switch self {
+        case .movie: .movie
+        case .musicVideo: .musicVideo
+        default: nil
+        }
+    }
+}
+
+nonisolated struct VideoItem: Identifiable, Equatable, Sendable {
     let url: URL
     let request: SyncRequest?
     let warning: String?
@@ -10,30 +36,31 @@ nonisolated struct MusicVideo: Identifiable, Equatable, Sendable {
 }
 
 nonisolated struct VideoLibrary: Equatable, Sendable {
-    var items: [MusicVideo] = []
+    var kind: VideoKind = .musicVideo
+    var items: [VideoItem] = []
     var folderPath: String?
     var error: String?
 
     @concurrent
-    static func scan(_ folder: URL?, fifthGeneration: Bool = false) async -> VideoLibrary {
-        guard let folder else { return VideoLibrary() }
+    static func scan(_ folder: URL?, kind: VideoKind = .musicVideo, fifthGeneration: Bool = false) async -> VideoLibrary {
+        guard let folder else { return VideoLibrary(kind: kind) }
         do {
             var files: [URL] = []
             try collect(folder, into: &files)
-            var items: [MusicVideo] = []
+            var items: [VideoItem] = []
             for url in files {
-                guard !Task.isCancelled else { return VideoLibrary() }
+                guard !Task.isCancelled else { return VideoLibrary(kind: kind) }
                 do {
-                    items.append(try await read(url, fifthGeneration: fifthGeneration))
+                    items.append(try await read(url, kind: kind, fifthGeneration: fifthGeneration))
                 } catch {
-                    items.append(MusicVideo(url: url, request: nil, warning: error.localizedDescription))
+                    items.append(VideoItem(url: url, request: nil, warning: error.localizedDescription))
                 }
             }
-            return VideoLibrary(items: items.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending },
+            return VideoLibrary(kind: kind, items: items.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending },
                                 folderPath: folder.path(percentEncoded: false))
         } catch {
             // An inaccessible or partially scanned folder must never trigger deletion.
-            return VideoLibrary(error: error.localizedDescription)
+            return VideoLibrary(kind: kind, error: error.localizedDescription)
         }
     }
 
@@ -52,7 +79,7 @@ nonisolated struct VideoLibrary: Equatable, Sendable {
         }
     }
 
-    private static func read(_ url: URL, fifthGeneration: Bool) async throws -> MusicVideo {
+    private static func read(_ url: URL, kind: VideoKind, fifthGeneration: Bool) async throws -> VideoItem {
         let asset = AVURLAsset(url: url)
         let values = try url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
         guard let size = values.fileSize, size > 0, size <= Int(UInt32.max),
@@ -66,14 +93,14 @@ nonisolated struct VideoLibrary: Equatable, Sendable {
               let sound = try await asset.loadTracks(withMediaType: .audio).first,
               let channels = try await sound.load(.formatDescriptions).first?.audioStreamBasicDescription?.mChannelsPerFrame,
               channels <= 2 else {
-            return MusicVideo(url: url, request: nil,
+            return VideoItem(url: url, request: nil,
                               warning: String(localized: "Skipped. Use an unprotected H.264 or MPEG-4 video with stereo AAC audio."))
         }
         let dimensions = CMVideoFormatDescriptionGetDimensions(format)
         let fps = try await video.load(.nominalFrameRate)
         let rate = try await video.load(.estimatedDataRate)
         guard dimensions.width <= 640, dimensions.height <= 480, fps <= 30.1, rate <= 2_500_000 else {
-            return MusicVideo(url: url, request: nil,
+            return VideoItem(url: url, request: nil,
                               warning: String(localized: "Skipped. Video exceeds 640 × 480, 30 fps or 2.5 Mbps."))
         }
         let tags = audio.tags
@@ -82,7 +109,7 @@ nonisolated struct VideoLibrary: Equatable, Sendable {
                               genre: tags.genre ?? "", fileSize: size, duration: audio.duration, year: tags.year ?? 0,
                               bitrate: Int(Double(size) * 0.008 / audio.duration), sampleRate: audio.sampleRate)
         let source = SyncSource(fileSize: size, modificationDate: date, artworkFingerprint: audio.artworkFingerprint)
-        let request = SyncRequest(sourceURL: url, tags: track, source: source, kind: .musicVideo)
+        let request = SyncRequest(sourceURL: url, tags: track, source: source, kind: kind.syncKind)
         var warning: String?
         if format.mediaSubType == .h264 {
             // AVCDecoderConfigurationRecord starts with version, profile, constraints and level.
@@ -96,6 +123,6 @@ nonisolated struct VideoLibrary: Equatable, Sendable {
                 warning = String(localized: "May require updated fifth-generation iPod firmware or a lower bitrate.")
             }
         }
-        return MusicVideo(url: url, request: request, warning: warning)
+        return VideoItem(url: url, request: request, warning: warning)
     }
 }

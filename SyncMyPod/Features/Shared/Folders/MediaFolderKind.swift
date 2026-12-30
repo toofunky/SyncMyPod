@@ -6,10 +6,12 @@ nonisolated enum MediaFolderKind: CaseIterable, Hashable, Sendable {
     case podcasts
     case audiobooks
     case musicVideos
+    case movies
 
     /// "podcast", as in "your podcast folder".
     var name: String {
         switch self {
+        case .movies: String(localized: "movie")
         case .musicVideos: String(localized: "music video")
         case .music: "music"
         case .podcasts: "podcast"

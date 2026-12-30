@@ -4,6 +4,7 @@ import Foundation
 nonisolated enum SyncMediaKind: Equatable, Sendable {
     case music
     case musicVideo
+    case movie
     /// Listed under Podcasts on an iPod, and filed in a player's podcast folder.
     case podcast
     /// Listed under Audiobooks on an iPod, and filed in a player's audiobook folder.

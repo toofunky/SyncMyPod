@@ -7,6 +7,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
     case playlists
     case podcasts
     case audiobooks
+    case videos
     case syncing
     case audioPlayer
     case troubleshooting
@@ -21,6 +22,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .playlists: "Playlists"
         case .podcasts: "Podcasts"
         case .audiobooks: "Audiobooks"
+        case .videos: String(localized: "Videos and HandBrake")
         case .syncing: "Syncing Your iPod"
         case .audioPlayer: "Syncing Your Audio Player"
         case .troubleshooting: "Troubleshooting"
@@ -35,6 +37,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .playlists: "music.note.list"
         case .podcasts: "antenna.radiowaves.left.and.right"
         case .audiobooks: "book.closed"
+        case .videos: "film"
         case .syncing: "arrow.triangle.2.circlepath"
         case .audioPlayer: "headphones"
         case .troubleshooting: "wrench.and.screwdriver"

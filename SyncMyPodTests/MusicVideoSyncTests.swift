@@ -61,8 +61,8 @@ struct MusicVideoSyncTests {
         let request = SyncRequest(sourceURL: URL(filePath: "/Videos/one.mp4"), tags: TrackTags(title: "One"),
                                   kind: .musicVideo)
         library.videos = VideoLibrary(items: [
-            MusicVideo(url: request.sourceURL, request: request, warning: "Profile warning"),
-            MusicVideo(url: URL(filePath: "/Videos/two.mov"), request: nil, warning: "Skipped")
+            VideoItem(url: request.sourceURL, request: request, warning: "Profile warning"),
+            VideoItem(url: URL(filePath: "/Videos/two.mov"), request: nil, warning: "Skipped")
         ])
         let empty = ITunesDatabase(version: 0x19, databaseID: 1, tracks: [], playlists: [])
         func plan(_ scope: SyncScope, selected: Set<String> = []) async -> SyncPlan {

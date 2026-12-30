@@ -28,13 +28,21 @@ struct SyncSelectionEditor: View {
 
     private var categories: [SyncCategory] {
         guard includesSpokenWord else { return SyncCategory.musicCategories }
-        return SyncCategory.allCases.filter { $0 != .musicVideos || library.videos != nil }
+        return SyncCategory.allCases.filter {
+            switch $0 {
+            case .musicVideos: library.videos != nil
+            case .movies: library.movies != nil
+            default: true
+            }
+        }
     }
 
     @ViewBuilder
     private var content: some View {
         let scope = scope(for: category).wrappedValue
-        if category == .musicVideos, scope == .all, let videos = library.videos {
+        if category == .movies, scope == .all, let movies = library.movies {
+            VideoList(library: movies)
+        } else if category == .musicVideos, scope == .all, let videos = library.videos {
             VideoList(library: videos)
         } else if scope == .selected {
             list
@@ -46,6 +54,8 @@ struct SyncSelectionEditor: View {
     @ViewBuilder
     private var list: some View {
         switch category {
+        case .movies:
+            if let movies = library.movies { VideoList(library: movies, selection: $settings.selectedMovies) }
         case .musicVideos:
             if let videos = library.videos { VideoList(library: videos, selection: $settings.selectedVideos) }
         case .albums: SyncAlbumTreeView(artists: library.artists, selection: $settings.selectedAlbums)
@@ -59,6 +69,7 @@ struct SyncSelectionEditor: View {
 
     private func scope(for category: SyncCategory) -> Binding<SyncScope> {
         switch category {
+        case .movies: $settings.movieScope
         case .musicVideos: $settings.videoScope
         case .albums, .genres: $settings.songScope
         case .playlists: $settings.playlistScope
@@ -78,6 +89,7 @@ struct SyncSelectionEditor: View {
 
     private func selectedCount(in category: SyncCategory) -> Int {
         switch category {
+        case .movies: settings.selectedMovies.count
         case .musicVideos: settings.selectedVideos.count
         case .albums: settings.selectedAlbums.count
         case .genres: settings.selectedGenres.count

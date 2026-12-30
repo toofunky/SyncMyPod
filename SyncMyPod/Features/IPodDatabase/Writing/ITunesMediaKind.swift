@@ -4,6 +4,7 @@ import Foundation
 nonisolated enum ITunesMediaKind: Equatable, Sendable {
     case music
     case musicVideo
+    case movie
     case podcast
     case audiobook
 }

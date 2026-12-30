@@ -9,6 +9,7 @@ extension HelpTopic {
         case .playlists: "Build playlists in SyncMyPod and take them with you on your iPod."
         case .podcasts: "Subscribe to podcasts, download episodes and take them with you."
         case .audiobooks: "Listen to audiobooks from a folder on your Mac and pick up where you left off."
+        case .videos: String(localized: "Prepare videos in HandBrake and sync them to an iPod video or classic.")
         case .syncing: "Choose what goes on your iPod and keep it up to date."
         case .audioPlayer: "Take your music to a digital audio player or memory card."
         case .troubleshooting: "Solutions to common problems."
@@ -23,6 +24,7 @@ extension HelpTopic {
         case .playlists: Self.playlistSections
         case .podcasts: Self.podcastSections
         case .audiobooks: Self.audiobookSections
+        case .videos: Self.videoSections
         case .syncing: Self.syncingSections
         case .audioPlayer: Self.audioPlayerSections
         case .troubleshooting: Self.troubleshootingSections

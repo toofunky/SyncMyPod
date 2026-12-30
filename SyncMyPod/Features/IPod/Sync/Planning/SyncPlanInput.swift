@@ -14,10 +14,17 @@ nonisolated struct SyncPlanInput: Equatable, Sendable {
     func plan() async -> SyncPlan {
         let podcasts = selection.partition(library.podcasts)
         let books = selection.partition(library.audiobooks)
-        let videos = library.videos?.items.compactMap(\.request) ?? []
-        let selectedVideos = videos.filter { selection.videoScope.includes($0.sourcePath, in: selection.videos) }
-        let unselectedVideos = videos.filter {
-            !selection.videoScope.includes($0.sourcePath, in: selection.videos) && manifest.manifest.entry(for: $0) != nil
+        var selectedVideos: [SyncRequest] = []
+        var unselectedVideos: [SyncRequest] = []
+        for (collection, scope, keys) in [(library.videos, selection.videoScope, selection.videos),
+                                          (library.movies, selection.movieScope, selection.movies)] {
+            for request in collection?.items.compactMap(\.request) ?? [] {
+                if scope.includes(request.sourcePath, in: keys) {
+                    selectedVideos.append(request)
+                } else if manifest.manifest.entry(for: request) != nil {
+                    unselectedVideos.append(request)
+                }
+            }
         }
         let podcastsList = SyncPlaylistRequest.podcasts(podcasts.selected).map { [$0] } ?? []
         let bookPlaylists = makesAudiobookPlaylists ? books.selected.map(\.playlist) : []

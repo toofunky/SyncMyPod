@@ -2,6 +2,7 @@ import Foundation
 
 /// The library as the Sync tab shows and plans it, built once each time the library changes.
 nonisolated struct SyncLibrarySnapshot: Equatable, Sendable {
+    var movies: VideoLibrary?
     var videos: VideoLibrary?
     let tracks: [SyncTrackSnapshot]
     let playlists: [SyncPlaylistSnapshot]

@@ -4,7 +4,7 @@ import Foundation
 nonisolated struct TrackRecordBuilder {
     static let minimumHeaderLength = 0x184
     static let mediaTypeOffset = 0xD0
-    static let musicVideoMediaType: UInt32 = 0x20
+    static let musicVideoMediaType = VideoKind.musicVideo.rawValue
     static let podcastMediaType: UInt32 = 4
     static let audiobookMediaType: UInt32 = 8
     static let unplayedOffset = 0xB2
@@ -55,6 +55,9 @@ nonisolated struct TrackRecordBuilder {
         let flagOffsets: [Int]
         switch kind {
         case .music: return
+        case .movie:
+            mediaType = VideoKind.movie.rawValue
+            flagOffsets = [0xB1, 0xA5, 0xA6] // Video, skip during shuffle and resume playback.
         case .musicVideo:
             mediaType = Self.musicVideoMediaType
             flagOffsets = [0xB1] // Movie flag
@@ -66,9 +69,14 @@ nonisolated struct TrackRecordBuilder {
     }
 
     static func stringRecords(for draft: ITunesTrackDraft) -> [ITunesDBRecord] {
+        let fileType = switch draft.mediaKind {
+        case .movie: "Movie"
+        case .musicVideo: "Music Video"
+        default: draft.codec.iTunesKind
+        }
         let fields: [(ITunesStringField, String)] = [
             (.title, draft.title), (.location, draft.location), (.album, draft.album),
-            (.artist, draft.artist), (.genre, draft.genre), (.fileType, draft.mediaKind == .musicVideo ? "Music Video" : draft.codec.iTunesKind),
+            (.artist, draft.artist), (.genre, draft.genre), (.fileType, fileType),
             (.albumArtist, draft.albumArtist), (.composer, draft.composer),
             (.sortTitle, draft.sortTitle), (.sortArtist, draft.sortArtist), (.sortAlbumArtist, draft.sortAlbumArtist),
             (.sortAlbum, draft.sortAlbum), (.sortComposer, draft.sortComposer)
@@ -124,7 +132,7 @@ nonisolated struct TrackRecordBuilder {
         case ".mov": 0x4D4F_5620
         default: 0x4D50_3420
         }
-        mhit.set(draft.mediaKind == .musicVideo ? videoType : audioType, at: 0x18)
+        mhit.set(draft.mediaKind == .musicVideo || draft.mediaKind == .movie ? videoType : audioType, at: 0x18)
         mhit.set(UInt32(clamping: draft.fileSize), at: 0x24)
         mhit.set(UInt32(clamping: draft.bitrate), at: 0x38)
         mhit.set(UInt32(clamping: draft.sampleRate) << 16, at: 0x3C)
