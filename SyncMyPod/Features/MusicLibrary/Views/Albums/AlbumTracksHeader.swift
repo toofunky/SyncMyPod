@@ -7,9 +7,12 @@ struct AlbumTracksHeader: View {
     var body: some View {
         VStack(alignment: .leading) {
             AlbumArtworkView(path: album.artworkPath, fingerprint: album.artworkFingerprint)
-            Text(album.title)
-                .font(.title3)
-                .fontWeight(.semibold)
+            HStack {
+                Text(album.title)
+                    .font(.title3)
+                    .fontWeight(.semibold)
+                AlbumFavoriteToggle(albumID: album.id)
+            }
             Text(album.artist)
                 .foregroundStyle(.secondary)
             Text(album.summary(duration: duration))

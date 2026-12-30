@@ -5,12 +5,24 @@ struct AlbumGridCell: View {
     private static let selectionCornerRadius = 10.0
     private static let selectionOpacity = 0.25
 
+    @Environment(\.favoriteAlbumIDs) private var favoriteAlbumIDs
+
     let album: LibraryAlbum
     let isSelected: Bool
 
     var body: some View {
         VStack(alignment: .leading) {
             AlbumArtworkView(path: album.artworkPath, fingerprint: album.artworkFingerprint)
+                .overlay(alignment: .topTrailing) {
+                    if favoriteAlbumIDs.contains(album.id) {
+                        Image(systemName: "heart.fill")
+                            .foregroundStyle(.red)
+                            .padding(4)
+                            .background(.regularMaterial, in: Circle())
+                            .padding(6)
+                            .accessibilityLabel("Favorite Album")
+                    }
+                }
             VStack(alignment: .leading, spacing: 0) {
                 Text(album.title)
                     .fontWeight(.medium)

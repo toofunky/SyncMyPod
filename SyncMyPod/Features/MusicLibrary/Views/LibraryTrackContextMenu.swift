@@ -13,9 +13,9 @@ struct LibraryTrackContextMenu: View {
     var body: some View {
         AddToDeviceMenu(targets: addTargets) { $0.add(tracks) }
             .disabled(addTargets.isEmpty || tracks.isEmpty)
-        AddToPlaylistMenu(playlists: playlists.filter { !$0.isFavorites }, onAdd: addToPlaylist)
+        AddToPlaylistMenu(playlists: playlists.filter { !$0.isBuiltIn }, onAdd: addToPlaylist)
             .disabled(tracks.isEmpty)
-        SongMenuItems(tracks: tracks, favorites: playlists.first(where: \.isFavorites), actions: actions)
+        SongMenuItems(tracks: tracks, favorites: playlists.first(where: \.isFavoriteSongs), actions: actions)
         Divider()
         ShowInPlaylistMenu(playlists: playlistsContainingTracks) { actions.showPlaylist?($0) }
             .disabled(actions.showPlaylist == nil || tracks.isEmpty)
@@ -25,7 +25,7 @@ struct LibraryTrackContextMenu: View {
 
     private var playlistsContainingTracks: [LibraryPlaylist] {
         let paths = Set(tracks.map(\.filePath))
-        return playlists.filter { !paths.isDisjoint(with: $0.trackPaths) }
+        return playlists.filter { !paths.isDisjoint(with: $0.resolvedPaths(in: tracks)) }
     }
 
     /// `nil` asks for a name for a new playlist of the songs; songs already in the playlist ask first.

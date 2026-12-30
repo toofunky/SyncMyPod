@@ -26,7 +26,8 @@ struct PlaylistTrackListView: View {
     }
 
     private var emptyMessage: LocalizedStringKey {
-        playlist.isFavorites
+        if playlist.isFavoriteAlbums { return "Click the heart beside an album title in Albums." }
+        return playlist.isFavoriteSongs
             ? "Right-click songs in Songs and choose “Favorite”."
             : "Add songs from Music Library with “Add to Playlist”."
     }
@@ -43,7 +44,10 @@ struct PlaylistTrackListView: View {
 
     private var list: some View {
         List(selection: $selection) {
-            ForEach(entries) { PlaylistTrackRow(entry: $0) }
+            ForEach(entries) {
+                PlaylistTrackRow(entry: $0)
+                    .moveDisabled(playlist.isFavoriteAlbums)
+            }
                 .onMove { offsets, destination in
                     playlist.trackPaths.move(fromOffsets: offsets, toOffset: destination)
                     selection = []
@@ -51,7 +55,7 @@ struct PlaylistTrackListView: View {
         }
         .contextMenu(forSelectionType: PlaylistEntry.ID.self) { ids in
             Button("Remove from Playlist", systemImage: "minus.circle") { remove(ids) }
-                .disabled(ids.isEmpty)
+                .disabled(ids.isEmpty || playlist.isFavoriteAlbums)
             Divider()
             SongMenuItems(tracks: tracks(ids), favorites: favorites.first,
                           actions: SongMenuActions(editLyrics: { lyricsTrack = $0 },
@@ -79,6 +83,7 @@ struct PlaylistTrackListView: View {
     }
 
     private func remove(_ ids: Set<PlaylistEntry.ID>) {
+        guard !playlist.isFavoriteAlbums else { return }
         playlist.trackPaths.remove(atOffsets: IndexSet(ids))
         selection = []
     }

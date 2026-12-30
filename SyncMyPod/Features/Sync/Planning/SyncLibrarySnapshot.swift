@@ -27,9 +27,9 @@ nonisolated struct SyncLibrarySnapshot: Equatable, Sendable {
         let requestsByPath = Dictionary(snapshots.map { ($0.filePath, $0.request) },
                                         uniquingKeysWith: { first, _ in first })
         self.tracks = snapshots
-        self.playlists = playlists.map { $0.syncSnapshot(requestsByPath: requestsByPath) }
+        self.playlists = playlists.map { $0.syncSnapshot(requestsByPath: requestsByPath, libraryTracks: tracks) }
         artists = SyncTreeBuilder.artists(from: snapshots)
         genres = SyncTreeBuilder.genres(from: snapshots)
-        playlistNodes = SyncTreeBuilder.playlists(from: playlists)
+        playlistNodes = SyncTreeBuilder.playlists(from: playlists, tracks: tracks)
     }
 }
