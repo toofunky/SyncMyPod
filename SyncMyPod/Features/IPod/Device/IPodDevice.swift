@@ -42,6 +42,8 @@ nonisolated struct IPodDevice: Identifiable, Equatable, Sendable {
     /// `false` for the nano 6G/7G, which list lyrics in an SQLite table SyncMyPod doesn't write.
     var showsLyrics: Bool { databaseSigning != .hashAB }
 
+    var supportsMusicVideos: Bool { databaseSigning == .unsigned || databaseSigning == .hash58 }
+
     var generationDescription: String? {
         generation?.displayName ?? usbIdentity?.productID.flatMap(IPodModelCatalog.familyName(forProductID:))
     }

@@ -77,7 +77,12 @@ struct SyncSummaryBar: View {
         return "\(totals.alreadyOnDeviceCount) already on the \(deviceKind.name) · \(free)"
     }
 
-    private func songs(_ count: Int) -> String { "\(count) \(count == 1 ? "song" : "songs")" }
+    private func songs(_ count: Int) -> String {
+        if totals?.includesVideoChanges == true {
+            return count == 1 ? String(localized: "1 item") : String(localized: "\(count) items")
+        }
+        return "\(count) \(count == 1 ? "song" : "songs")"
+    }
     private func bytes(_ count: Int64) -> String { count.formatted(.byteCount(style: .file)) }
 }
 

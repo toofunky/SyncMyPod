@@ -6,6 +6,7 @@ nonisolated struct IPodTrackMatchKey: Hashable, Sendable {
     let artist: String
     let album: String
     let fileSize: Int
+    var isMusicVideo = false
 
     init(title: String, artist: String, album: String, fileSize: Int) {
         self.title = Self.normalized(title)
@@ -20,6 +21,7 @@ nonisolated struct IPodTrackMatchKey: Hashable, Sendable {
 
     init(_ track: ITunesTrack) {
         self.init(title: track.title, artist: track.artist, album: track.album, fileSize: track.fileSize)
+        isMusicVideo = track.mediaType == TrackRecordBuilder.musicVideoMediaType
     }
 
     static func keys(in database: ITunesDatabase) -> Set<IPodTrackMatchKey> {

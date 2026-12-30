@@ -27,13 +27,16 @@ struct SyncSelectionEditor: View {
     }
 
     private var categories: [SyncCategory] {
-        includesSpokenWord ? SyncCategory.allCases : SyncCategory.musicCategories
+        guard includesSpokenWord else { return SyncCategory.musicCategories }
+        return SyncCategory.allCases.filter { $0 != .musicVideos || library.videos != nil }
     }
 
     @ViewBuilder
     private var content: some View {
         let scope = scope(for: category).wrappedValue
-        if scope == .selected {
+        if category == .musicVideos, scope == .all, let videos = library.videos {
+            VideoList(library: videos)
+        } else if scope == .selected {
             list
         } else {
             SyncScopeNotice(category: category, scope: scope, deviceKind: deviceKind)
@@ -43,6 +46,8 @@ struct SyncSelectionEditor: View {
     @ViewBuilder
     private var list: some View {
         switch category {
+        case .musicVideos:
+            if let videos = library.videos { VideoList(library: videos, selection: $settings.selectedVideos) }
         case .albums: SyncAlbumTreeView(artists: library.artists, selection: $settings.selectedAlbums)
         case .genres: SyncGenreListView(genres: library.genres, selection: $settings.selectedGenres)
         case .playlists: SyncPlaylistListView(playlists: library.playlistNodes, selection: $settings.selectedPlaylists)
@@ -54,6 +59,7 @@ struct SyncSelectionEditor: View {
 
     private func scope(for category: SyncCategory) -> Binding<SyncScope> {
         switch category {
+        case .musicVideos: $settings.videoScope
         case .albums, .genres: $settings.songScope
         case .playlists: $settings.playlistScope
         case .podcasts: $settings.podcastScope
@@ -72,6 +78,7 @@ struct SyncSelectionEditor: View {
 
     private func selectedCount(in category: SyncCategory) -> Int {
         switch category {
+        case .musicVideos: settings.selectedVideos.count
         case .albums: settings.selectedAlbums.count
         case .genres: settings.selectedGenres.count
         case .playlists: settings.selectedPlaylists.count

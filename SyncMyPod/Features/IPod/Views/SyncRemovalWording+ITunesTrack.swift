@@ -4,8 +4,9 @@ nonisolated extension SyncRemovalWording {
     static func title(removing tracks: [ITunesTrack], deviceKind: DeviceKind) -> String {
         let episodes = tracks.count { ($0.mediaType ?? 0) & TrackRecordBuilder.podcastMediaType != 0 }
         let books = tracks.count { ($0.mediaType ?? 0) & TrackRecordBuilder.audiobookMediaType != 0 }
-        return title(songs: tracks.count - episodes - books, episodes: episodes, audiobookFiles: books,
-                     deviceKind: deviceKind)
+        let videos = tracks.count { $0.mediaType == TrackRecordBuilder.musicVideoMediaType }
+        return title(songs: tracks.count - episodes - books - videos, episodes: episodes, audiobookFiles: books,
+                     videos: videos, deviceKind: deviceKind)
     }
 
     /// "Vertigo — U2" for each track, up to `limit`, then "and 3 more".

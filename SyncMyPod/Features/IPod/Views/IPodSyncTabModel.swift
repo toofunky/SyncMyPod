@@ -6,6 +6,7 @@ import SwiftData
 @Observable
 @MainActor
 final class IPodSyncTabModel {
+    private(set) var videos: VideoLibrary?
     private(set) var settings: DeviceSyncSettings?
     private(set) var onDevice: ITunesDatabase?
     private(set) var manifest = LoadedSyncManifest()
@@ -14,15 +15,22 @@ final class IPodSyncTabModel {
 
     func library(from sources: SyncLibrarySources, for device: IPodDevice,
                  settings: DeviceSyncSettings) -> SyncLibrarySnapshot {
-        SyncLibrarySnapshot(tracks: sources.tracks.filter(\.codec.syncsToIPod), playlists: sources.playlists,
+        var snapshot = SyncLibrarySnapshot(tracks: sources.tracks.filter(\.codec.syncsToIPod), playlists: sources.playlists,
                             podcasts: sources.podcasts, audiobooks: sources.audiobooks, forIPod: true,
                             preservingAlbumArtist: settings.preservesAlbumArtist,
                             embeddingLyricsSidecars: settings.syncsLyricsSidecars && device.showsLyrics)
+        snapshot.videos = videos
+        return snapshot
     }
 
     /// Reads the iPod and matches what's on it to the library.
     func reload(_ sources: SyncLibrarySources, from device: IPodDevice, loader: ITunesDBLoader,
-                context: ModelContext) async {
+                context: ModelContext, videoFolder: URL? = nil) async {
+        onDevice = nil
+        loadError = nil
+        videos = device.supportsMusicVideos
+            ? await VideoLibrary.scan(videoFolder, fifthGeneration: device.databaseSigning == .unsigned) : nil
+        guard !Task.isCancelled else { return }
         await sources.readMissingEpisodeDetails(context: context)
         let settings = DeviceSyncSettings.settings(for: device.id, in: context)
         self.settings = settings
@@ -32,7 +40,9 @@ final class IPodSyncTabModel {
         do {
             let database = try await loader.load(device.volumeURL)
             let loaded = await IPodControlFiles(volumeURL: device.volumeURL)
-                .manifest(adopting: requests, onDevice: database.tracks, libraryFolder: sources.musicFolderPath)
+                .manifest(adopting: requests, onDevice: database.tracks, libraryFolder: sources.musicFolderPath,
+                          videos: videos)
+            guard !Task.isCancelled else { return }
             manifest = withRemovedDownloads(loaded, sources: sources)
             importPositions(from: database, on: device, manifest: loaded.manifest, sources: sources, context: context)
             onDevice = database

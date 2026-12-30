@@ -19,7 +19,7 @@ nonisolated struct PlayerPathBuilder {
             let book = PlayerFileNamer.safeComponent(tags.album, fallback: "Audiobook")
             let file = PlayerFileNamer.safeComponent(request.sourceURL.lastPathComponent, fallback: "Part")
             return AudioPlayerConfig.join(config.audiobookPath, author, book, discFolder(of: request), file)
-        case .music:
+        case .music, .musicVideo:
             break
         }
         let artist = PlayerFileNamer.safeComponent(tags.albumListArtist, fallback: LibraryTrack.unknownArtist)

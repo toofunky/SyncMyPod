@@ -4,6 +4,7 @@ import Foundation
 nonisolated struct TrackRecordBuilder {
     static let minimumHeaderLength = 0x184
     static let mediaTypeOffset = 0xD0
+    static let musicVideoMediaType: UInt32 = 0x20
     static let podcastMediaType: UInt32 = 4
     static let audiobookMediaType: UInt32 = 8
     static let unplayedOffset = 0xB2
@@ -54,6 +55,9 @@ nonisolated struct TrackRecordBuilder {
         let flagOffsets: [Int]
         switch kind {
         case .music: return
+        case .musicVideo:
+            mediaType = Self.musicVideoMediaType
+            flagOffsets = [0xB1] // Movie flag
         case .podcast: (mediaType, flagOffsets) = (Self.podcastMediaType, Self.podcastFlagOffsets)
         case .audiobook: (mediaType, flagOffsets) = (Self.audiobookMediaType, Self.audiobookFlagOffsets)
         }
@@ -64,7 +68,7 @@ nonisolated struct TrackRecordBuilder {
     static func stringRecords(for draft: ITunesTrackDraft) -> [ITunesDBRecord] {
         let fields: [(ITunesStringField, String)] = [
             (.title, draft.title), (.location, draft.location), (.album, draft.album),
-            (.artist, draft.artist), (.genre, draft.genre), (.fileType, draft.codec.iTunesKind),
+            (.artist, draft.artist), (.genre, draft.genre), (.fileType, draft.mediaKind == .musicVideo ? "Music Video" : draft.codec.iTunesKind),
             (.albumArtist, draft.albumArtist), (.composer, draft.composer),
             (.sortTitle, draft.sortTitle), (.sortArtist, draft.sortArtist), (.sortAlbumArtist, draft.sortAlbumArtist),
             (.sortAlbum, draft.sortAlbum), (.sortComposer, draft.sortComposer)
@@ -114,7 +118,13 @@ nonisolated struct TrackRecordBuilder {
 
     private func writeFormat(into mhit: inout ITunesDBRecord, from draft: ITunesTrackDraft) {
         let isM4B = draft.location.lowercased().hasSuffix(".m4b")
-        mhit.set(isM4B ? Self.m4bFileType : draft.codec.iTunesFileType, at: 0x18)
+        let audioType = isM4B ? Self.m4bFileType : draft.codec.iTunesFileType
+        let videoType: UInt32 = switch draft.location.lowercased().suffix(4) {
+        case ".m4v": 0x4D34_5620
+        case ".mov": 0x4D4F_5620
+        default: 0x4D50_3420
+        }
+        mhit.set(draft.mediaKind == .musicVideo ? videoType : audioType, at: 0x18)
         mhit.set(UInt32(clamping: draft.fileSize), at: 0x24)
         mhit.set(UInt32(clamping: draft.bitrate), at: 0x38)
         mhit.set(UInt32(clamping: draft.sampleRate) << 16, at: 0x3C)

@@ -6,6 +6,7 @@ nonisolated enum SyncCategory: String, CaseIterable, Identifiable, Sendable {
     case playlists
     case podcasts
     case audiobooks
+    case musicVideos
 
     var id: Self { self }
 
@@ -19,6 +20,7 @@ nonisolated enum SyncCategory: String, CaseIterable, Identifiable, Sendable {
         case .playlists: "Playlists"
         case .podcasts: "Podcasts"
         case .audiobooks: "Audiobooks"
+        case .musicVideos: String(localized: "Music Videos")
         }
     }
 
@@ -35,6 +37,7 @@ nonisolated enum SyncCategory: String, CaseIterable, Identifiable, Sendable {
         case .albums, .genres, .playlists: "music.note.list"
         case .podcasts: "antenna.radiowaves.left.and.right"
         case .audiobooks: "book.closed"
+        case .musicVideos: "music.note.tv"
         }
     }
 }

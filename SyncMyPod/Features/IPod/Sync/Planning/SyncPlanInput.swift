@@ -14,6 +14,11 @@ nonisolated struct SyncPlanInput: Equatable, Sendable {
     func plan() async -> SyncPlan {
         let podcasts = selection.partition(library.podcasts)
         let books = selection.partition(library.audiobooks)
+        let videos = library.videos?.items.compactMap(\.request) ?? []
+        let selectedVideos = videos.filter { selection.videoScope.includes($0.sourcePath, in: selection.videos) }
+        let unselectedVideos = videos.filter {
+            !selection.videoScope.includes($0.sourcePath, in: selection.videos) && manifest.manifest.entry(for: $0) != nil
+        }
         let podcastsList = SyncPlaylistRequest.podcasts(podcasts.selected).map { [$0] } ?? []
         let bookPlaylists = makesAudiobookPlaylists ? books.selected.map(\.playlist) : []
         return SyncPlan.make(snapshots: library.tracks, songs: selection.songs, selectedAlbums: selection.albums,
@@ -21,7 +26,7 @@ nonisolated struct SyncPlanInput: Equatable, Sendable {
                              playlists: selection.playlists(in: library.playlists) + podcastsList + bookPlaylists,
                              onDevice: onDevice.tracks, devicePlaylists: onDevice.playlists,
                              manifest: manifest.manifest, strayDatabaseIDs: manifest.strayDatabaseIDs,
-                             episodes: (podcasts.selected.flatMap(\.episodes) + books.selected.flatMap(\.files),
-                                        podcasts.unselected.flatMap(\.episodes) + books.unselected.flatMap(\.files)))
+                             episodes: (podcasts.selected.flatMap(\.episodes) + books.selected.flatMap(\.files) + selectedVideos,
+                                        podcasts.unselected.flatMap(\.episodes) + books.unselected.flatMap(\.files) + unselectedVideos))
     }
 }

@@ -19,7 +19,8 @@ struct IPodSyncView: View {
     var body: some View {
         content
             .task(id: "\(device.id)#\(syncModel.completedSyncCount)") {
-                await model.reload(sources, from: device, loader: loader, context: context)
+                await model.reload(sources, from: device, loader: loader, context: context,
+                                   videoFolder: mediaFolders?.videos.url)
             }
             .sheet(isPresented: $isManagingStorage) { ManageStorageSheet(device: device) }
             .syncProgressSheet(isEnabled: !isManagingStorage)
@@ -27,10 +28,10 @@ struct IPodSyncView: View {
 
     @ViewBuilder
     private var content: some View {
-        if sources.isEmpty {
+        if sources.isEmpty && !(device.supportsMusicVideos && mediaFolders?.videos.url != nil) {
             ContentUnavailableView("No Music to Sync", systemImage: "music.note.house",
                                    description: Text("Choose a music folder in Music Library, download podcast "
-                                                     + "episodes or choose an audiobook folder first."))
+                                                     + "episodes or choose an audiobook or music video folder first."))
         } else if let loadError = model.loadError {
             ContentUnavailableView("Couldn't Read iPod", systemImage: "exclamationmark.triangle",
                                    description: Text(loadError))

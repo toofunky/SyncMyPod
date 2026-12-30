@@ -11,6 +11,8 @@ nonisolated struct SyncSelection: Equatable, Sendable {
     var playlists: Set<String> = []
     var podcasts: Set<String> = []
     var audiobooks: Set<String> = []
+    var videoScope = SyncScope.none
+    var videos: Set<String> = []
 
     func playlists(in library: [SyncPlaylistSnapshot]) -> [SyncPlaylistRequest] {
         library.filter { playlistScope.includes($0.key, in: playlists) }.map(\.request)

@@ -27,6 +27,7 @@ struct MediaFolderChooser: ViewModifier {
 
     private var prompt: String {
         switch kind {
+        case .musicVideos: String(localized: "Choose a folder containing music videos.")
         case .music: "Choose the folder that contains your music."
         case .podcasts: "Choose a folder for podcast downloads, outside your music and audiobook folders."
         case .audiobooks: "Choose the folder holding your audiobooks, outside your music and podcast folders."

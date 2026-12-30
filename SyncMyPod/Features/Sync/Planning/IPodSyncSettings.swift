@@ -11,6 +11,8 @@ nonisolated final class IPodSyncSettings {
     var songScopeValue: String?
     var playlistScopeValue: String?
     var podcastScopeValue: String?
+    var videoScopeValue: String?
+    var selectedVideoKeys: [String]?
     var audiobookScopeValue: String?
     var selectedAlbumKeys: [String] = []
     /// Optional because settings saved before playlists synced hold `NULL`.
@@ -103,10 +105,21 @@ nonisolated final class IPodSyncSettings {
         set { selectedAudiobookKeys = newValue.sorted() }
     }
 
+    var videoScope: SyncScope {
+        get { videoScopeValue.flatMap(SyncScope.init(rawValue:)) ?? .none }
+        set { videoScopeValue = newValue.rawValue }
+    }
+
+    var selectedVideos: Set<String> {
+        get { Set(selectedVideoKeys ?? []) }
+        set { selectedVideoKeys = newValue.sorted() }
+    }
+
     var selection: SyncSelection {
         SyncSelection(songs: songScope, playlistScope: playlistScope, podcastScope: podcastScope,
                       audiobookScope: audiobookScope, albums: selectedAlbums, genres: selectedGenres,
-                      playlists: selectedPlaylists, podcasts: selectedPodcasts, audiobooks: selectedAudiobooks)
+                      playlists: selectedPlaylists, podcasts: selectedPodcasts, audiobooks: selectedAudiobooks,
+                      videoScope: videoScope, videos: selectedVideos)
     }
 
     @MainActor

@@ -11,6 +11,8 @@ nonisolated struct FolderOverlapError: LocalizedError, Equatable {
     static func check(_ path: String, as kind: MediaFolderKind,
                       against folders: [MediaFolderKind: String]) -> FolderOverlapError? {
         for other in MediaFolderKind.allCases where other != kind {
+            // The music scanner ignores all video extensions, so Videos can live under Music.
+            if Set([kind, other]) == [.music, .musicVideos] { continue }
             guard let otherPath = folders[other], FolderOverlap.first(path, in: [otherPath]) != nil else { continue }
             return FolderOverlapError(chosen: kind, existing: other, existingPath: otherPath)
         }
@@ -27,6 +29,8 @@ nonisolated struct FolderOverlapError: LocalizedError, Equatable {
         switch Set([chosen, existing]) {
         case [.music, .podcasts]: "add every episode to your music library"
         case [.music, .audiobooks]: "add every book to your music library"
+        case [.musicVideos, .podcasts], [.musicVideos, .audiobooks]:
+            String(localized: "mix music videos with spoken content")
         default: "list every episode as an audiobook"
         }
     }

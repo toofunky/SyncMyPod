@@ -3,8 +3,9 @@ import Foundation
 /// The question a sync asks before removing songs, podcast episodes and audiobook files from a device.
 nonisolated enum SyncRemovalWording {
     /// "Remove 2 songs and 1 episode from the iPod?"
-    static func title(songs: Int, episodes: Int, audiobookFiles: Int = 0, deviceKind: DeviceKind) -> String {
-        let counts = [count(songs, "song"), count(episodes, "episode"), count(audiobookFiles, "audiobook file")]
+    static func title(songs: Int, episodes: Int, audiobookFiles: Int = 0, videos: Int = 0, deviceKind: DeviceKind) -> String {
+        let counts = [count(songs, "song"), count(episodes, "episode"), count(audiobookFiles, "audiobook file"),
+                      count(videos, "music video")]
             .compactMap { $0 }
         return "Remove \(counts.isEmpty ? "0 songs" : counts.joined(separator: " and ")) from the \(deviceKind.name)?"
     }
