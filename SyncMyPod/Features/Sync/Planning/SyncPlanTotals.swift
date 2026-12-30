@@ -14,6 +14,7 @@ nonisolated struct SyncPlanTotals: Equatable, Sendable {
     var sidecarChangeCount = 0
     var sidecarBytes: Int64 = 0
     var selectedCount = 0
+    var includesVideoChanges = false
 
     var isEmpty: Bool {
         addCount == 0 && updateCount == 0 && moveCount == 0 && removeCount == 0 && playlistChangeCount == 0

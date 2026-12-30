@@ -11,6 +11,8 @@ nonisolated enum ITunesStringField: UInt32, Hashable, Sendable {
     case comment = 8
     case composer = 12
     case grouping = 13
+    case tvShow = 19
+    case tvEpisodeID = 20
     case albumArtist = 22
     case sortArtist = 23
     case sortTitle = 27

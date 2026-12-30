@@ -18,13 +18,25 @@ nonisolated extension IPodControlFiles {
     /// saved if that changed it. Pass `libraryFolder` to find entries whose file was deleted.
     @concurrent
     func manifest(adopting requests: [SyncRequest], onDevice: [ITunesTrack],
-                  libraryFolder: String?) async -> LoadedSyncManifest {
+                  libraryFolder: String?, videos: VideoLibrary? = nil, movies: VideoLibrary? = nil,
+                  tvShows: VideoLibrary? = nil) async -> LoadedSyncManifest {
         var manifest = manifest().valid(for: Set(onDevice.map(\.databaseID)))
         let libraryPaths = Set(requests.map(\.sourcePath))
-        let missing = libraryFolder.map {
-            MissingSourceFinder(folderPath: $0).missing(manifest.entries.keys, notIn: libraryPaths)
+        let videoIDs = Set(onDevice.filter { $0.videoKind != nil }.map(\.databaseID))
+        let audioPaths = manifest.entries.filter { !videoIDs.contains($0.value.databaseID) }.keys
+        var missing = libraryFolder.map {
+            MissingSourceFinder(folderPath: $0).missing(audioPaths, notIn: libraryPaths)
         } ?? []
-        let relinked = manifest.relink(requests, onDevice: onDevice, missing: missing)
+        // Only manage videos copied by this app. Never adopt an unrelated video just because its tags match.
+        let collections = [videos, movies, tvShows].compactMap { $0 }
+        let videoRequests = collections.flatMap { $0.items.compactMap(\.request) }
+        for videos in collections {
+            guard let folder = videos.folderPath else { continue }
+            let ids = Set(onDevice.filter { $0.videoKind == videos.kind }.map(\.databaseID))
+            let paths = manifest.entries.filter { ids.contains($0.value.databaseID) }.keys
+            missing.formUnion(RemovedSourceFinder(folderPath: folder).missing(paths, known: Set(videos.items.map(\.id))))
+        }
+        let relinked = manifest.relink(requests + videoRequests, onDevice: onDevice, missing: missing)
         let adopted = manifest.adopt(requests, onDevice: onDevice)
         let adoptedLoosely = manifest.adoptLoosely(requests, onDevice: onDevice)
         if relinked || adopted || adoptedLoosely { try? save(manifest) }

@@ -26,6 +26,9 @@ struct ContentView: View {
             case .noDevice: DeviceDetailView(deviceID: nil)
             case .playlists: PlaylistsView(selection: $selectedPlaylistID, trackSelections: $playlistTrackSelections)
             case .podcasts: PodcastsView(selection: $selectedPodcastID)
+            case .musicVideos: VideoLibraryView(kind: .musicVideo)
+            case .tvShows: VideoLibraryView(kind: .tvShow).id(VideoKind.tvShow)
+            case .movies: VideoLibraryView(kind: .movie).id(VideoKind.movie)
             case .audiobooks: AudiobooksView(selection: $selectedAudiobookID)
             case .library(let section):
                 libraryView(section)

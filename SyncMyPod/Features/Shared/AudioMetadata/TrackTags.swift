@@ -29,6 +29,7 @@ nonisolated struct TrackTags: Equatable, Sendable {
     var sortComposer = ""
     /// Whether the file holds lyrics. The iPod only reads them when the track says so.
     var hasLyrics = false
+    var tvEpisode: TVEpisode?
     var releaseDate: Date?
 
     var albumListArtist: String { albumArtist.isEmpty ? artist : albumArtist }

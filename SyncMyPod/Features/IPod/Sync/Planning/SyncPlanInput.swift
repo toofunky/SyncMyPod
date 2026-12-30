@@ -14,6 +14,19 @@ nonisolated struct SyncPlanInput: Equatable, Sendable {
     func plan() async -> SyncPlan {
         let podcasts = selection.partition(library.podcasts)
         let books = selection.partition(library.audiobooks)
+        var selectedVideos: [SyncRequest] = []
+        var unselectedVideos: [SyncRequest] = []
+        for (collection, scope, keys) in [(library.videos, selection.videoScope, selection.videos),
+                                          (library.movies, selection.movieScope, selection.movies),
+                                          (library.tvShows, selection.tvScope, selection.tvEpisodes)] {
+            for request in collection?.items.compactMap(\.request) ?? [] {
+                if scope.includes(request.sourcePath, in: keys) {
+                    selectedVideos.append(request)
+                } else if manifest.manifest.entry(for: request) != nil {
+                    unselectedVideos.append(request)
+                }
+            }
+        }
         let podcastsList = SyncPlaylistRequest.podcasts(podcasts.selected).map { [$0] } ?? []
         let bookPlaylists = makesAudiobookPlaylists ? books.selected.map(\.playlist) : []
         return SyncPlan.make(snapshots: library.tracks, songs: selection.songs, selectedAlbums: selection.albums,
@@ -21,7 +34,7 @@ nonisolated struct SyncPlanInput: Equatable, Sendable {
                              playlists: selection.playlists(in: library.playlists) + podcastsList + bookPlaylists,
                              onDevice: onDevice.tracks, devicePlaylists: onDevice.playlists,
                              manifest: manifest.manifest, strayDatabaseIDs: manifest.strayDatabaseIDs,
-                             episodes: (podcasts.selected.flatMap(\.episodes) + books.selected.flatMap(\.files),
-                                        podcasts.unselected.flatMap(\.episodes) + books.unselected.flatMap(\.files)))
+                             episodes: (podcasts.selected.flatMap(\.episodes) + books.selected.flatMap(\.files) + selectedVideos,
+                                        podcasts.unselected.flatMap(\.episodes) + books.unselected.flatMap(\.files) + unselectedVideos))
     }
 }
