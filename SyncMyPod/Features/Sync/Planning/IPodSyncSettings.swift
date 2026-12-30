@@ -11,6 +11,8 @@ nonisolated final class IPodSyncSettings {
     var songScopeValue: String?
     var playlistScopeValue: String?
     var podcastScopeValue: String?
+    var tvScopeValue: String?
+    var selectedTVKeys: [String]?
     var movieScopeValue: String?
     var selectedMovieKeys: [String]?
     var videoScopeValue: String?
@@ -107,6 +109,16 @@ nonisolated final class IPodSyncSettings {
         set { selectedAudiobookKeys = newValue.sorted() }
     }
 
+    var tvScope: SyncScope {
+        get { tvScopeValue.flatMap(SyncScope.init(rawValue:)) ?? .none }
+        set { tvScopeValue = newValue.rawValue }
+    }
+
+    var selectedTVEpisodes: Set<String> {
+        get { Set(selectedTVKeys ?? []) }
+        set { selectedTVKeys = newValue.sorted() }
+    }
+
     var movieScope: SyncScope {
         get { movieScopeValue.flatMap(SyncScope.init(rawValue:)) ?? .none }
         set { movieScopeValue = newValue.rawValue }
@@ -132,7 +144,7 @@ nonisolated final class IPodSyncSettings {
                       audiobookScope: audiobookScope, albums: selectedAlbums, genres: selectedGenres,
                       playlists: selectedPlaylists, podcasts: selectedPodcasts, audiobooks: selectedAudiobooks,
                       videoScope: videoScope, videos: selectedVideos, movieScope: movieScope,
-                      movies: selectedMovies)
+                      movies: selectedMovies, tvScope: tvScope, tvEpisodes: selectedTVEpisodes)
     }
 
     @MainActor

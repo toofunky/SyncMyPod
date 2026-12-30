@@ -17,7 +17,8 @@ nonisolated struct SyncPlanInput: Equatable, Sendable {
         var selectedVideos: [SyncRequest] = []
         var unselectedVideos: [SyncRequest] = []
         for (collection, scope, keys) in [(library.videos, selection.videoScope, selection.videos),
-                                          (library.movies, selection.movieScope, selection.movies)] {
+                                          (library.movies, selection.movieScope, selection.movies),
+                                          (library.tvShows, selection.tvScope, selection.tvEpisodes)] {
             for request in collection?.items.compactMap(\.request) ?? [] {
                 if scope.includes(request.sourcePath, in: keys) {
                     selectedVideos.append(request)

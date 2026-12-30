@@ -5,6 +5,7 @@ nonisolated enum ITunesMediaKind: Equatable, Sendable {
     case music
     case musicVideo
     case movie
+    case tvShow
     case podcast
     case audiobook
 }

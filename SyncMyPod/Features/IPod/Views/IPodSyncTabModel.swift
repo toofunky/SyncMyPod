@@ -6,6 +6,7 @@ import SwiftData
 @Observable
 @MainActor
 final class IPodSyncTabModel {
+    private(set) var tvShows: VideoLibrary?
     private(set) var movies: VideoLibrary?
     private(set) var videos: VideoLibrary?
     private(set) var settings: DeviceSyncSettings?
@@ -22,14 +23,17 @@ final class IPodSyncTabModel {
                             embeddingLyricsSidecars: settings.syncsLyricsSidecars && device.showsLyrics)
         snapshot.videos = videos
         snapshot.movies = movies
+        snapshot.tvShows = tvShows
         return snapshot
     }
 
     /// Reads the iPod and matches what's on it to the library.
     func reload(_ sources: SyncLibrarySources, from device: IPodDevice, loader: ITunesDBLoader,
-                context: ModelContext, videoFolder: URL? = nil, movieFolder: URL? = nil) async {
+                context: ModelContext, videoFolder: URL? = nil, movieFolder: URL? = nil, tvFolder: URL? = nil) async {
         onDevice = nil
         loadError = nil
+        tvShows = device.supportsMusicVideos
+            ? await VideoLibrary.scan(tvFolder, kind: .tvShow, fifthGeneration: device.databaseSigning == .unsigned) : nil
         movies = device.supportsMusicVideos
             ? await VideoLibrary.scan(movieFolder, kind: .movie, fifthGeneration: device.databaseSigning == .unsigned) : nil
         videos = device.supportsMusicVideos
@@ -45,7 +49,7 @@ final class IPodSyncTabModel {
             let database = try await loader.load(device.volumeURL)
             let loaded = await IPodControlFiles(volumeURL: device.volumeURL)
                 .manifest(adopting: requests, onDevice: database.tracks, libraryFolder: sources.musicFolderPath,
-                          videos: videos, movies: movies)
+                          videos: videos, movies: movies, tvShows: tvShows)
             guard !Task.isCancelled else { return }
             manifest = withRemovedDownloads(loaded, sources: sources)
             importPositions(from: database, on: device, manifest: loaded.manifest, sources: sources, context: context)
@@ -61,6 +65,7 @@ final class IPodSyncTabModel {
     private func importPositions(from database: ITunesDatabase, on device: IPodDevice, manifest: SyncManifest,
                                  sources: SyncLibrarySources, context: ModelContext) {
         let playCounts = IPodControlFiles(volumeURL: device.volumeURL).playCounts()
+        tvShows?.recordWatched(database.tracks, pending: playCounts, manifest: manifest)
         let tracks = IPodPositionImporter.withPendingBookmarks(database.tracks, playCounts: playCounts)
         IPodPositionImporter(deviceID: device.id, context: context)
             .importPositions(from: tracks, manifest: manifest, podcasts: sources.podcasts,

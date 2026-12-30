@@ -1,11 +1,13 @@
 import AVFoundation
 
 nonisolated enum VideoKind: UInt32, Sendable {
+    case tvShow = 0x40
     case movie = 0x02
     case musicVideo = 0x20
 
     var syncKind: SyncMediaKind {
         switch self {
+        case .tvShow: .tvShow
         case .movie: .movie
         case .musicVideo: .musicVideo
         }
@@ -19,6 +21,7 @@ nonisolated extension ITunesTrack {
 nonisolated extension SyncMediaKind {
     var videoKind: VideoKind? {
         switch self {
+        case .tvShow: .tvShow
         case .movie: .movie
         case .musicVideo: .musicVideo
         default: nil
@@ -36,6 +39,7 @@ nonisolated struct VideoItem: Identifiable, Equatable, Sendable {
 }
 
 nonisolated struct VideoLibrary: Equatable, Sendable {
+    var watched: Set<String> = []
     var kind: VideoKind = .musicVideo
     var items: [VideoItem] = []
     var folderPath: String?
@@ -56,7 +60,7 @@ nonisolated struct VideoLibrary: Equatable, Sendable {
                     items.append(VideoItem(url: url, request: nil, warning: error.localizedDescription))
                 }
             }
-            return VideoLibrary(kind: kind, items: items.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending },
+            return VideoLibrary(kind: kind, items: items.sorted(by: VideoItem.precedes),
                                 folderPath: folder.path(percentEncoded: false))
         } catch {
             // An inaccessible or partially scanned folder must never trigger deletion.
@@ -104,10 +108,17 @@ nonisolated struct VideoLibrary: Equatable, Sendable {
                               warning: String(localized: "Skipped. Video exceeds 640 × 480, 30 fps or 2.5 Mbps."))
         }
         let tags = audio.tags
-        let track = TrackTags(title: tags.title ?? url.deletingPathExtension().lastPathComponent,
+        var track = TrackTags(title: tags.title ?? url.deletingPathExtension().lastPathComponent,
                               artist: tags.artist ?? "", album: tags.album ?? "", albumArtist: tags.albumArtist ?? "",
                               genre: tags.genre ?? "", fileSize: size, duration: audio.duration, year: tags.year ?? 0,
                               bitrate: Int(Double(size) * 0.008 / audio.duration), sampleRate: audio.sampleRate)
+        if kind == .tvShow {
+            let episode = await TVEpisode.read(asset, tags: tags)
+            track.tvEpisode = episode
+            track.trackNumber = episode.number
+            track.discNumber = episode.season
+            if track.album.isEmpty { track.album = episode.show }
+        }
         let source = SyncSource(fileSize: size, modificationDate: date, artworkFingerprint: audio.artworkFingerprint)
         let request = SyncRequest(sourceURL: url, tags: track, source: source, kind: kind.syncKind)
         var warning: String?

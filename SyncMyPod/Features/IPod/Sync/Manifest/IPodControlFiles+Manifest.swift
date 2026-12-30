@@ -18,7 +18,8 @@ nonisolated extension IPodControlFiles {
     /// saved if that changed it. Pass `libraryFolder` to find entries whose file was deleted.
     @concurrent
     func manifest(adopting requests: [SyncRequest], onDevice: [ITunesTrack],
-                  libraryFolder: String?, videos: VideoLibrary? = nil, movies: VideoLibrary? = nil) async -> LoadedSyncManifest {
+                  libraryFolder: String?, videos: VideoLibrary? = nil, movies: VideoLibrary? = nil,
+                  tvShows: VideoLibrary? = nil) async -> LoadedSyncManifest {
         var manifest = manifest().valid(for: Set(onDevice.map(\.databaseID)))
         let libraryPaths = Set(requests.map(\.sourcePath))
         let videoIDs = Set(onDevice.filter { $0.videoKind != nil }.map(\.databaseID))
@@ -27,7 +28,7 @@ nonisolated extension IPodControlFiles {
             MissingSourceFinder(folderPath: $0).missing(audioPaths, notIn: libraryPaths)
         } ?? []
         // Only manage videos copied by this app. Never adopt an unrelated video just because its tags match.
-        let collections = [videos, movies].compactMap { $0 }
+        let collections = [videos, movies, tvShows].compactMap { $0 }
         let videoRequests = collections.flatMap { $0.items.compactMap(\.request) }
         for videos in collections {
             guard let folder = videos.folderPath else { continue }

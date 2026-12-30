@@ -45,6 +45,10 @@ nonisolated struct TrackRecordBuilder {
         writeTags(into: &mhit, from: draft)
         writeFormat(into: &mhit, from: draft)
         writeMediaKind(into: &mhit, draft.mediaKind)
+        if let episode = draft.tvEpisode {
+            mhit.set(UInt32(clamping: episode.season), at: 0xD4)
+            mhit.set(UInt32(clamping: episode.number), at: 0xD8)
+        }
         if includingArtwork { writeArtwork(into: &mhit, draft.artwork) }
     }
 
@@ -55,8 +59,8 @@ nonisolated struct TrackRecordBuilder {
         let flagOffsets: [Int]
         switch kind {
         case .music: return
-        case .movie:
-            mediaType = VideoKind.movie.rawValue
+        case .movie, .tvShow:
+            mediaType = kind == .movie ? VideoKind.movie.rawValue : VideoKind.tvShow.rawValue
             flagOffsets = [0xB1, 0xA5, 0xA6] // Video, skip during shuffle and resume playback.
         case .musicVideo:
             mediaType = Self.musicVideoMediaType
@@ -70,11 +74,13 @@ nonisolated struct TrackRecordBuilder {
 
     static func stringRecords(for draft: ITunesTrackDraft) -> [ITunesDBRecord] {
         let fileType = switch draft.mediaKind {
+        case .tvShow: "TV Show"
         case .movie: "Movie"
         case .musicVideo: "Music Video"
         default: draft.codec.iTunesKind
         }
         let fields: [(ITunesStringField, String)] = [
+            (.tvShow, draft.tvEpisode?.show ?? ""), (.tvEpisodeID, draft.tvEpisode?.identifier ?? ""),
             (.title, draft.title), (.location, draft.location), (.album, draft.album),
             (.artist, draft.artist), (.genre, draft.genre), (.fileType, fileType),
             (.albumArtist, draft.albumArtist), (.composer, draft.composer),
@@ -132,7 +138,7 @@ nonisolated struct TrackRecordBuilder {
         case ".mov": 0x4D4F_5620
         default: 0x4D50_3420
         }
-        mhit.set(draft.mediaKind == .musicVideo || draft.mediaKind == .movie ? videoType : audioType, at: 0x18)
+        mhit.set(draft.mediaKind == .musicVideo || draft.mediaKind == .movie || draft.mediaKind == .tvShow ? videoType : audioType, at: 0x18)
         mhit.set(UInt32(clamping: draft.fileSize), at: 0x24)
         mhit.set(UInt32(clamping: draft.bitrate), at: 0x38)
         mhit.set(UInt32(clamping: draft.sampleRate) << 16, at: 0x3C)

@@ -6,8 +6,9 @@ nonisolated extension SyncRemovalWording {
         let books = tracks.count { ($0.mediaType ?? 0) & TrackRecordBuilder.audiobookMediaType != 0 }
         let videos = tracks.count { $0.mediaType == TrackRecordBuilder.musicVideoMediaType }
         let movies = tracks.count { $0.videoKind == .movie }
-        return title(songs: tracks.count - episodes - books - videos - movies, episodes: episodes, audiobookFiles: books,
-                     videos: videos, movies: movies, deviceKind: deviceKind)
+        let shows = tracks.count { $0.videoKind == .tvShow }
+        return title(songs: tracks.count - episodes - books - videos - movies - shows, episodes: episodes, audiobookFiles: books,
+                     videos: videos, movies: movies, tvEpisodes: shows, deviceKind: deviceKind)
     }
 
     /// "Vertigo — U2" for each track, up to `limit`, then "and 3 more".

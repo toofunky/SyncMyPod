@@ -12,7 +12,8 @@ nonisolated struct FolderOverlapError: LocalizedError, Equatable {
                       against folders: [MediaFolderKind: String]) -> FolderOverlapError? {
         for other in MediaFolderKind.allCases where other != kind {
             // The music scanner ignores all video extensions, so Videos can live under Music.
-            if Set([kind, other]) == [.music, .musicVideos] || Set([kind, other]) == [.music, .movies] { continue }
+            let pair = Set([kind, other])
+            if pair.contains(.music), !pair.isDisjoint(with: [.musicVideos, .movies, .tvShows]) { continue }
             guard let otherPath = folders[other], FolderOverlap.first(path, in: [otherPath]) != nil else { continue }
             return FolderOverlapError(chosen: kind, existing: other, existingPath: otherPath)
         }
@@ -29,7 +30,8 @@ nonisolated struct FolderOverlapError: LocalizedError, Equatable {
         switch Set([chosen, existing]) {
         case [.music, .podcasts]: "add every episode to your music library"
         case [.music, .audiobooks]: "add every book to your music library"
-        case [.movies, .musicVideos]: String(localized: "list the same videos in both libraries")
+        case [.tvShows, .podcasts], [.tvShows, .audiobooks]: String(localized: "mix TV shows with spoken content")
+        case [.tvShows, .movies], [.tvShows, .musicVideos], [.movies, .musicVideos]: String(localized: "list the same videos in both libraries")
         case [.movies, .podcasts], [.movies, .audiobooks]: String(localized: "mix movies with spoken content")
         case [.musicVideos, .podcasts], [.musicVideos, .audiobooks]:
             String(localized: "mix music videos with spoken content")
