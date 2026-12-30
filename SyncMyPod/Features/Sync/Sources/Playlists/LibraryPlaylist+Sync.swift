@@ -9,9 +9,9 @@ extension LibraryPlaylist {
     var syncKey: String { playlistID.uuidString }
 
     /// Songs whose file is no longer in the library are left out.
-    func syncSnapshot(requestsByPath: [String: SyncRequest]) -> SyncPlaylistSnapshot {
+    func syncSnapshot(requestsByPath: [String: SyncRequest], libraryTracks: [LibraryTrack] = []) -> SyncPlaylistSnapshot {
         let request = SyncPlaylistRequest(id: iPodPlaylistID, name: name, createdAt: createdAt,
-                                          tracks: trackPaths.compactMap { requestsByPath[$0] })
+                                          tracks: resolvedPaths(in: libraryTracks).compactMap { requestsByPath[$0] })
         return SyncPlaylistSnapshot(key: syncKey, request: request)
     }
 }

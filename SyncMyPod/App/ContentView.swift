@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var selectedAlbumID: LibraryAlbum.ID?
     @State private var selectedArtistID: LibraryArtist.ID?
     @State private var isShowingAlbum = false
+    @Query private var playlists: [LibraryPlaylist]
     @Query(filter: LibraryPlaylist.favoritesFilter) private var favorites: [LibraryPlaylist]
 
     var body: some View {
@@ -41,6 +42,7 @@ struct ContentView: View {
         }
         .onChange(of: selectedAlbumID) { isShowingAlbum = selectedAlbumID != nil }
         .frame(minWidth: 420, minHeight: 320)
+        .environment(\.favoriteAlbumIDs, Set(playlists.first(where: \.isFavoriteAlbums)?.favoriteAlbumIDs ?? []))
         .environment(\.favoriteTrackPaths, Set(favorites.first?.trackPaths ?? []))
         .environment(\.isTagEditingLocked, libraryModel.isScanning || syncModel.isSyncing)
         .modifier(LibraryAddTargetsModifier())

@@ -25,9 +25,12 @@ struct ArtistAlbumRow: View {
 
     private var details: some View {
         VStack(alignment: .leading) {
-            Text(section.album.title)
-                .font(.title2)
-                .fontWeight(.semibold)
+            HStack {
+                Text(section.album.title)
+                    .font(.title2)
+                    .fontWeight(.semibold)
+                AlbumFavoriteToggle(albumID: section.album.id)
+            }
             Text(section.album.summary(duration: section.duration))
                 .foregroundStyle(.secondary)
         }

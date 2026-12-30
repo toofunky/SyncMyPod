@@ -12,8 +12,8 @@ nonisolated enum SyncTreeBuilder {
     }
 
     @MainActor
-    static func playlists(from playlists: [LibraryPlaylist]) -> [SyncPlaylistNode] {
-        playlists.map { SyncPlaylistNode(key: $0.syncKey, name: $0.name, trackCount: $0.trackPaths.count) }
+    static func playlists(from playlists: [LibraryPlaylist], tracks: [LibraryTrack] = []) -> [SyncPlaylistNode] {
+        playlists.map { SyncPlaylistNode(key: $0.syncKey, name: $0.name, trackCount: $0.resolvedPaths(in: tracks).count) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 

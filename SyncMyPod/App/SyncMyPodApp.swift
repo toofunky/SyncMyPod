@@ -17,7 +17,8 @@ struct SyncMyPodApp: App {
     init() {
         _syncModel = State(initialValue: DeviceSyncModel(context: modelContainer.mainContext))
         LibraryFolderAccess.shared.open(in: modelContainer.mainContext)
-        LibraryPlaylist.ensureFavorites(in: modelContainer.mainContext)
+        LibraryPlaylist.ensureFavoriteSongs(in: modelContainer.mainContext)
+        LibraryPlaylist.ensureFavoriteAlbums(in: modelContainer.mainContext)
     }
 
     var body: some Scene {

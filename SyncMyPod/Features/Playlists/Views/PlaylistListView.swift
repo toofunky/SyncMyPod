@@ -22,14 +22,14 @@ struct PlaylistListView: View {
     private var list: some View {
         List(selection: $selection) {
             ForEach(playlists) { playlist in
-                Label(playlist.name, systemImage: playlist.isFavorites ? "heart.fill" : "music.note.list")
+                Label(playlist.name, systemImage: playlist.isBuiltIn ? "heart.fill" : "music.note.list")
                     .tag(playlist.playlistID)
-                    .moveDisabled(playlist.isFavorites)
+                    .moveDisabled(playlist.isBuiltIn)
                     .contextMenu {
                         if let export {
                             Button("Export Playlist…", systemImage: "square.and.arrow.up") { export(playlist) }
                         }
-                        if !playlist.isFavorites {
+                        if !playlist.isBuiltIn {
                             Button("Delete Playlist", systemImage: "trash", role: .destructive) { delete(playlist) }
                         }
                     }

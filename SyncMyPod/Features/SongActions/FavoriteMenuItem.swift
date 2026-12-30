@@ -25,7 +25,7 @@ struct FavoriteMenuItem: View {
     }
 
     private func setFavorite(_ isFavorite: Bool) {
-        let playlist = favorites ?? LibraryPlaylist.ensureFavorites(in: context)
+        let playlist = favorites ?? LibraryPlaylist.ensureFavoriteSongs(in: context)
         playlist.setFavorite(tracks, isFavorite)
     }
 }

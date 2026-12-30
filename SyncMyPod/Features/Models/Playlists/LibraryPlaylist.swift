@@ -14,7 +14,20 @@ nonisolated final class LibraryPlaylist {
     /// Position in the sidebar; nil for playlists that have never been reordered.
     var sortIndex: Int?
     /// Optional because playlists saved before Favorites existed hold `NULL`.
-    var isFavoritesFlag: Bool?
+    @Attribute(originalName: "isFavoritesFlag") var isFavoriteSongsFlag: Bool?
+    /// Only Favorite Albums stores album IDs. Its songs follow the current library.
+    var favoriteAlbumIDs: [String]?
+
+    var isFavoriteAlbums: Bool { favoriteAlbumIDs != nil }
+    var isBuiltIn: Bool { isFavoriteSongs || isFavoriteAlbums }
+
+    func resolvedPaths(in tracks: [LibraryTrack]) -> [String] {
+        guard let ids = favoriteAlbumIDs else { return trackPaths }
+        guard !ids.isEmpty else { return [] }
+        let keys = Set(ids)
+        let groups = Dictionary(grouping: tracks.filter { keys.contains($0.syncAlbumKey) }, by: \.syncAlbumKey)
+        return ids.flatMap { LibraryTrack.albumOrdered(groups[$0] ?? []) }.map(\.filePath)
+    }
 
     init(name: String = LibraryPlaylist.untitledName, trackPaths: [String] = []) {
         playlistID = UUID()
@@ -24,7 +37,7 @@ nonisolated final class LibraryPlaylist {
     }
 
     /// The built-in playlist of favorite songs, which can be renamed but not deleted.
-    var isFavorites: Bool { isFavoritesFlag ?? false }
+    var isFavoriteSongs: Bool { isFavoriteSongsFlag ?? false }
 
     func append(_ tracks: [LibraryTrack]) {
         trackPaths += tracks.map(\.filePath)
