@@ -4,7 +4,7 @@ import SwiftData
 @Model
 nonisolated final class LibraryPlaylist {
     static let untitledName = "Untitled Playlist"
-    static let favoritesName = "Favorites"
+    static let favoritesName = String(localized: "Favorite Songs")
 
     @Attribute(.unique) var playlistID: UUID
     var name: String

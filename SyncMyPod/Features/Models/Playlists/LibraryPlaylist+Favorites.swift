@@ -9,6 +9,9 @@ extension LibraryPlaylist {
     static func ensureFavorites(in context: ModelContext) -> LibraryPlaylist {
         let descriptor = FetchDescriptor(predicate: favoritesFilter)
         if let existing = try? context.fetch(descriptor).first {
+            if existing.name == "Favorites" {
+                existing.name = favoritesName
+            }
             repairOrder(in: context)
             return existing
         }
